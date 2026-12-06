@@ -1,0 +1,76 @@
+============ 性能基线 2026-11-27 13:37:55 ============
+登录 token: 258 chars
+
+---- 1) 单请求延迟（15 次）----
+  GET  /health                               avg=3.6     p95=4.4     max=4.4     (n=15 ms)
+  POST /auth/login                           avg=88.0    p95=139.3   max=139.3   (n=10 ms)
+  GET  /users                                avg=11.9    p95=13.8    max=13.8    (n=15 ms)
+  GET  /families                             avg=12.6    p95=21.3    max=21.3    (n=15 ms)
+  GET  /disabled-person                      avg=14.9    p95=26.7    max=26.7    (n=15 ms)
+  POST /village/person-search/search         avg=29.1    p95=79.8    max=79.8    (n=15 ms)
+  GET  /village/dashboard                    avg=165.8   p95=313.0   max=313.0   (n=10 ms)
+  GET  /statistics/population                avg=39.7    p95=127.8   max=127.8   (n=15 ms)
+  GET  /news/list                            avg=11.8    p95=17.0    max=17.0    (n=15 ms)
+
+---- 2) 并发测试（20 并发 × 50 请求）----
+  GET  /health                               50/50 ok, wall=1.41s, ~35 req/s
+  POST /village/person-search/search         50/50 ok, wall=1.49s, ~34 req/s
+
+---- 3) 数据库索引审计 ----
+  索引总数: 210
+  household_registration     id_card              索引:1
+  household_registration     village_id           索引:1
+  family                     village_id           索引:1
+  farmer                     id_card              索引:1
+  farmer                     village_id           索引:1
+  field                      village_id           索引:1
+  field                      farmer_id            索引:1
+  sys_users                  username             索引:2
+  sys_news                   category             索引:1
+  sys_notifications          user_id              索引:1
+  sys_tasks                  assignee_id          索引:1
+  login_logs                 user_id              索引:1
+  job_application            job_post_id          索引:2
+
+---- 4) 人员检索视图执行计划 ----
+Limit  (cost=0.00..8.69 rows=1 width=16338) (actual time=0.106..0.216 rows=8 loops=1)
+  ->  Nested Loop Left Join  (cost=0.00..8.69 rows=1 width=16338) (actual time=0.105..0.215 rows=8 loops=1)
+        Join Filter: ((hr.id_card)::text = (fam.householder_id_card)::text)
+        Rows Removed by Join Filter: 21
+        ->  Nested Loop Left Join  (cost=0.00..7.64 rows=1 width=14234) (actual time=0.097..0.196 rows=8 loops=1)
+              Join Filter: ((hr.id_card)::text = (lbc.id_number)::text)
+              Rows Removed by Join Filter: 79
+              ->  Nested Loop Left Join  (cost=0.00..6.50 rows=1 width=13508) (actual time=0.086..0.163 rows=8 loops=1)
+                    Join Filter: ((hr.id_card)::text = (e.id_number)::text)
+                    Rows Removed by Join Filter: 39
+                    ->  Nested Loop Left Join  (cost=0.00..5.43 rows=1 width=12602) (actual time=0.075..0.140 rows=8 loops=1)
+                          Join Filter: ((hr.id_card)::text = (dp.id_number)::text)
+                          Rows Removed by Join Filter: 79
+                          ->  Nested Loop Left Join  (cost=0.00..4.29 rows=1 width=12056) (actual time=0.059..0.100 rows=8 loops=1)
+                                Join Filter: ((hr.id_card)::text = (vet.id_card)::text)
+
+---- 5) 前端资源体积 / gzip ----
+4.5M	/usr/share/nginx/html
+--- top js ---
+total 2M     
+-rw-r--r--    1 root     root      462.2K Nov 26 13:26 chunk-vendors.47ff8086.js
+-rw-r--r--    1 root     root      100.3K Nov 26 13:26 7320.5ab20014.js
+-rw-r--r--    1 root     root       62.7K Nov 26 13:26 7288.46ce85f9.js
+-rw-r--r--    1 root     root       61.6K Nov 26 13:26 7976.b7914f27.js
+--- top css ---
+total 1M     
+-rw-r--r--    1 root     root      306.9K Nov 26 13:26 chunk-vendors.7d65f0e5.css
+-rw-r--r--    1 root     root       37.1K Nov 26 13:26 7288.97e9fff5.css
+  index.html 原始大小: 786
+  index.html gzip 大小: 786
+
+============ 性能基线完成 ============
+报告: /e/Desktop/huawei-yushu-agent/performance-report.txt
+
+---- 6) 优化后复测（Python 多线程客户端，2026-11-27）----
+GET  /health                              ~1202 req/s
+GET  /families                            ~293 req/s
+POST /village/person-search/search        ~223 req/s
+GET  /village/dashboard                   ~145 req/s  (优化前 19，约 7.6x)
+说明: 后端 --workers=4；数据看板加 15s TTL 缓存；补齐 25 个索引（185->210），
+      v_person_search 执行计划代价 71.78 -> 8.69。

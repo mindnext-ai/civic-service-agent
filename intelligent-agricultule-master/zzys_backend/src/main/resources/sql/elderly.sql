@@ -1,0 +1,47 @@
+-- 孤寡老人信息表
+CREATE TABLE IF NOT EXISTS `elderly` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '主键ID',
+  `name` varchar(50) NOT NULL COMMENT '姓名',
+  `gender` varchar(10) NOT NULL COMMENT '性别',
+  `age` int(11) NOT NULL COMMENT '年龄',
+  `birthdate` varchar(20) DEFAULT NULL COMMENT '出生日期',
+  `id_number` varchar(20) DEFAULT NULL COMMENT '身份证号',
+  `registered_address` varchar(200) DEFAULT NULL COMMENT '户籍地址',
+  `address` varchar(200) DEFAULT NULL COMMENT '现住址',
+  `phone` varchar(20) DEFAULT NULL COMMENT '联系电话',
+  `photo` varchar(500) DEFAULT NULL COMMENT '照片',
+  `self_care` varchar(20) DEFAULT NULL COMMENT '自理能力',
+  `health_status` varchar(20) DEFAULT NULL COMMENT '健康状况',
+  `chronic_diseases` varchar(500) DEFAULT NULL COMMENT '慢性病',
+  `medications` varchar(500) DEFAULT NULL COMMENT '服用药物',
+  `medical_insurance` varchar(50) DEFAULT NULL COMMENT '医疗保险',
+  `medical_insurance_number` varchar(50) DEFAULT NULL COMMENT '医保号',
+  `emergency_contact` varchar(100) DEFAULT NULL COMMENT '紧急联系人',
+  `emergency_phone` varchar(20) DEFAULT NULL COMMENT '紧急联系电话',
+  `attention_level` varchar(10) DEFAULT NULL COMMENT '关注等级',
+  `attention_reason` varchar(500) DEFAULT NULL COMMENT '关注原因',
+  `support_person` varchar(100) DEFAULT NULL COMMENT '帮扶责任人',
+  `support_person_phone` varchar(20) DEFAULT NULL COMMENT '帮扶责任人电话',
+  `subsidy_type` varchar(50) DEFAULT NULL COMMENT '补贴类型',
+  `subsidy_amount` decimal(10,2) DEFAULT NULL COMMENT '补贴金额',
+  `remarks` text DEFAULT NULL COMMENT '备注',
+  `create_time` datetime DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+  `create_by` varchar(50) DEFAULT NULL COMMENT '创建人',
+  `update_by` varchar(50) DEFAULT NULL COMMENT '更新人',
+  `deleted` tinyint(1) DEFAULT 0 COMMENT '删除标志(0:未删除,1:已删除)',
+  PRIMARY KEY (`id`),
+  KEY `idx_name` (`name`),
+  KEY `idx_age` (`age`),
+  KEY `idx_attention_level` (`attention_level`),
+  KEY `idx_self_care` (`self_care`),
+  KEY `idx_deleted` (`deleted`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='孤寡老人信息表';
+
+-- 插入测试数据
+INSERT INTO `elderly` (`name`, `gender`, `age`, `birthdate`, `id_number`, `registered_address`, `address`, `phone`, `self_care`, `health_status`, `chronic_diseases`, `medications`, `medical_insurance`, `emergency_contact`, `emergency_phone`, `attention_level`, `attention_reason`, `support_person`, `support_person_phone`, `subsidy_type`, `subsidy_amount`, `remarks`, `create_by`, `update_by`) VALUES
+('王大爷', '男', 78, '1946-05-10', '330102194605100012', '幸福村东区5号', '幸福村东区5号', '13812345678', '完全自理', '良好', '高血压', '降压药', '新农合', '王小明（儿子）', '13987654321', '低', '', '李村长', '13698765432', '养老金', 800.00, '性格开朗，喜欢打太极拳', 'admin', 'admin'),
+('张奶奶', '女', 85, '1939-03-20', '330102193903200023', '幸福村西区8号', '幸福村西区8号', '13723456789', '部分自理', '一般', '高血压、糖尿病', '降压药、降糖药', '新农合', '张小红（孙女）', '13612345678', '中', '年龄较大，行动不便', '王社工', '13587654321', '高龄补贴', 500.00, '需要定期关注生活照料情况', 'admin', 'admin'),
+('李大爷', '男', 92, '1932-08-10', '330102193208100034', '幸福村南区3号', '幸福村南区3号', '', '完全不能自理', '较差', '高血压、冠心病、关节炎', '降压药、心脏病药、止痛药', '新农合', '村委会', '0571-12345678', '高', '高龄，多种慢性病，无人照料', '张主任', '13876543210', '五保', 1200.00, '需要专人照料，建议考虑养老院', 'admin', 'admin'),
+('赵大妈', '女', 68, '1956-02-28', '330102195602280045', '幸福村北区10号', '幸福村北区10号', '13545678901', '完全自理', '良好', '', '', '新农合', '', '', '低', '', '李村长', '13698765432', '养老金', 700.00, '身体健康，经常参加村里的文化活动', 'admin', 'admin'),
+('钱爷爷', '男', 75, '1949-06-15', '330102194906150056', '幸福村中心区12号', '幸福村中心区12号', '13656789012', '部分自理', '一般', '关节炎、白内障', '止痛药', '新农合', '钱小力（孙子）', '13512345678', '中', '视力较差，行动不便', '王社工', '13587654321', '养老金', 850.00, '需要定期陪同就医', 'admin', 'admin');

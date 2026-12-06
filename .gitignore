@@ -1,0 +1,18 @@
+# secrets & runtime (do not commit)
+zzys-migration-package/.env
+zzys-migration-package/data/
+zzys-migration-package/backups/
+
+# local tooling / artifacts
+.pwjs/
+.p2_shots/
+.p2_results.json
+.deps_tmp/
+.deptmp_sql/
+.docxlib/
+.start_docker.ps1
+*.log
+*.out
+__pycache__/
+*.pyc
+.DS_Store

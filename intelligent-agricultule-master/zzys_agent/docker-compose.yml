@@ -1,0 +1,42 @@
+version: '3.8'
+
+services:
+  # 智能Agent服务
+  agent:
+    build: .
+    container_name: zzys-agent
+    ports:
+      - "8000:8000"
+    environment:
+      - PYTHONPATH=/app
+      - BACKEND_URL=http://backend:8080
+      - REDIS_URL=redis://redis:6379
+      - LOG_LEVEL=INFO
+    volumes:
+      - ./models:/app/models
+      - ./data:/app/data
+      - ./logs:/app/logs
+    depends_on:
+      - redis
+    networks:
+      - zzys-network
+    restart: unless-stopped
+
+  # Redis缓存
+  redis:
+    image: redis:7-alpine
+    container_name: zzys-agent-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - zzys-network
+    restart: unless-stopped
+
+volumes:
+  redis_data:
+
+networks:
+  zzys-network:
+    external: true

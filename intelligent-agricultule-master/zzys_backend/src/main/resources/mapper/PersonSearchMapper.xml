@@ -1,0 +1,420 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zzys.repository.PersonSearchMapper">
+
+    <!-- 动态查询人员信息（支持所有附表的筛选条件）- 使用视图简化SQL -->
+    <select id="searchPersonsDynamic" resultType="java.util.HashMap">
+        SELECT *
+        FROM v_person_search v
+        WHERE 1=1
+        <if test="request.villageId != null">
+            AND v.village_id = #{request.villageId}
+        </if>
+        <!-- 主表筛选条件 -->
+        <if test="request.name != null and request.name != ''">
+            AND v.name LIKE CONCAT('%', #{request.name}, '%')
+        </if>
+        <if test="request.idCard != null and request.idCard != ''">
+            AND v.id_card LIKE CONCAT('%', #{request.idCard}, '%')
+        </if>
+        <if test="request.phone != null and request.phone != ''">
+            AND v.phone LIKE CONCAT('%', #{request.phone}, '%')
+        </if>
+        <if test="request.gender != null and request.gender != ''">
+            AND v.gender = #{request.gender}
+        </if>
+        <if test="request.minAge != null">
+            AND v.age &gt;= #{request.minAge}
+        </if>
+        <if test="request.maxAge != null">
+            AND v.age &lt;= #{request.maxAge}
+        </if>
+        <if test="request.education != null and request.education != ''">
+            AND v.education = #{request.education}
+        </if>
+        <if test="request.maritalStatus != null and request.maritalStatus != ''">
+            AND v.marital_status = #{request.maritalStatus}
+        </if>
+        <if test="request.occupation != null and request.occupation != ''">
+            AND v.occupation LIKE CONCAT('%', #{request.occupation}, '%')
+        </if>
+        <if test="request.politicalStatus != null and request.politicalStatus != ''">
+            AND v.political_status = #{request.politicalStatus}
+        </if>
+        <if test="request.healthStatus != null and request.healthStatus != ''">
+            AND v.health_status = #{request.healthStatus}
+        </if>
+        <if test="request.isResident != null">
+            AND v.is_resident = #{request.isResident}
+        </if>
+        <if test="request.isMigrant != null">
+            AND v.is_migrant = #{request.isMigrant}
+        </if>
+        <if test="request.address != null and request.address != ''">
+            AND (v.address LIKE CONCAT('%', #{request.address}, '%')
+            OR v.household_address LIKE CONCAT('%', #{request.address}, '%'))
+        </if>
+        <if test="request.nationality != null and request.nationality != ''">
+            AND v.nationality = #{request.nationality}
+        </if>
+        <if test="request.householdType != null and request.householdType != ''">
+            AND v.household_type = #{request.householdType}
+        </if>
+        <if test="request.incomeLevel != null and request.incomeLevel != ''">
+            AND v.income_level = #{request.incomeLevel}
+        </if>
+        <!-- 农民筛选条件 -->
+        <if test="request.farmerStatus != null">
+            AND v.farmer_status = #{request.farmerStatus}
+        </if>
+        <if test="request.jobRole != null and request.jobRole != ''">
+            AND v.job_role LIKE CONCAT('%', #{request.jobRole}, '%')
+        </if>
+        <if test="request.professionalTitle != null and request.professionalTitle != ''">
+            AND v.professional_title = #{request.professionalTitle}
+        </if>
+        <if test="request.specialSkill != null and request.specialSkill != ''">
+            AND v.special_skill LIKE CONCAT('%', #{request.specialSkill}, '%')
+        </if>
+        <if test="request.farmerEducation != null and request.farmerEducation != ''">
+            AND v.farmer_education = #{request.farmerEducation}
+        </if>
+        <!-- 党员筛选条件 -->
+        <if test="request.partyBranch != null and request.partyBranch != ''">
+            AND v.party_branch LIKE CONCAT('%', #{request.partyBranch}, '%')
+        </if>
+        <if test="request.partyPosition != null and request.partyPosition != ''">
+            AND v.party_position = #{request.partyPosition}
+        </if>
+        <if test="request.partyStatus != null and request.partyStatus != ''">
+            AND v.party_status = #{request.partyStatus}
+        </if>
+        <if test="request.joinType != null and request.joinType != ''">
+            AND v.join_type = #{request.joinType}
+        </if>
+        <if test="request.minPartyAge != null">
+            AND v.party_age &gt;= #{request.minPartyAge}
+        </if>
+        <if test="request.maxPartyAge != null">
+            AND v.party_age &lt;= #{request.maxPartyAge}
+        </if>
+        <if test="request.workStatus != null and request.workStatus != ''">
+            AND v.work_status = #{request.workStatus}
+        </if>
+        <!-- 退役军人筛选条件 -->
+        <if test="request.serviceType != null and request.serviceType != ''">
+            AND v.service_type = #{request.serviceType}
+        </if>
+        <if test="request.settlementType != null and request.settlementType != ''">
+            AND v.settlement_type = #{request.settlementType}
+        </if>
+        <if test="request.hasMerit != null">
+            AND v.has_merit = #{request.hasMerit}
+        </if>
+        <if test="request.militaryBranch != null and request.militaryBranch != ''">
+            AND v.military_branch = #{request.militaryBranch}
+        </if>
+        <if test="request.militaryType != null and request.militaryType != ''">
+            AND v.military_type = #{request.militaryType}
+        </if>
+        <if test="request.minServiceYears != null">
+            AND v.service_years &gt;= #{request.minServiceYears}
+        </if>
+        <if test="request.maxServiceYears != null">
+            AND v.service_years &lt;= #{request.maxServiceYears}
+        </if>
+        <if test="request.veteranEmploymentStatus != null and request.veteranEmploymentStatus != ''">
+            AND v.veteran_employment_status = #{request.veteranEmploymentStatus}
+        </if>
+        <!-- 残疾人士筛选条件 -->
+        <if test="request.disabilityType != null and request.disabilityType != ''">
+            AND v.disability_type = #{request.disabilityType}
+        </if>
+        <if test="request.disabilityLevel != null and request.disabilityLevel != ''">
+            AND v.disability_level = #{request.disabilityLevel}
+        </if>
+        <if test="request.attentionLevel != null and request.attentionLevel != ''">
+            AND v.disabled_attention_level = #{request.attentionLevel}
+        </if>
+        <if test="request.selfCare != null and request.selfCare != ''">
+            AND v.disabled_self_care = #{request.selfCare}
+        </if>
+        <if test="request.disabledEmploymentStatus != null and request.disabledEmploymentStatus != ''">
+            AND v.disabled_employment_status = #{request.disabledEmploymentStatus}
+        </if>
+        <if test="request.hasSubsidy != null">
+            AND (v.disabled_subsidy_type IS NOT NULL AND v.disabled_subsidy_type != '') = #{request.hasSubsidy}
+        </if>
+        <!-- 孤寡老人筛选条件 -->
+        <if test="request.elderlySelfCare != null and request.elderlySelfCare != ''">
+            AND v.elderly_self_care = #{request.elderlySelfCare}
+        </if>
+        <if test="request.attentionLevelElderly != null and request.attentionLevelElderly != ''">
+            AND v.elderly_attention_level = #{request.attentionLevelElderly}
+        </if>
+        <if test="request.healthStatusElderly != null and request.healthStatusElderly != ''">
+            AND v.elderly_health_status = #{request.healthStatusElderly}
+        </if>
+        <if test="request.medicalInsurance != null and request.medicalInsurance != ''">
+            AND v.medical_insurance = #{request.medicalInsurance}
+        </if>
+        <if test="request.hasChronicDiseases != null">
+            AND (v.chronic_diseases IS NOT NULL AND v.chronic_diseases != '') = #{request.hasChronicDiseases}
+        </if>
+        <!-- 留守儿童筛选条件 -->
+        <if test="request.schoolName != null and request.schoolName != ''">
+            AND v.school_name LIKE CONCAT('%', #{request.schoolName}, '%')
+        </if>
+        <if test="request.grade != null and request.grade != ''">
+            AND v.grade = #{request.grade}
+        </if>
+        <if test="request.attentionLevelChild != null and request.attentionLevelChild != ''">
+            AND v.child_attention_level = #{request.attentionLevelChild}
+        </if>
+        <if test="request.guardianRelation != null and request.guardianRelation != ''">
+            AND v.guardian_relation = #{request.guardianRelation}
+        </if>
+        <if test="request.hasFather != null">
+            AND (v.father_name IS NOT NULL AND v.father_name != '') = #{request.hasFather}
+        </if>
+        <if test="request.hasMother != null">
+            AND (v.mother_name IS NOT NULL AND v.mother_name != '') = #{request.hasMother}
+        </if>
+        <!-- 家庭筛选条件 -->
+        <if test="request.familyHouseholdType != null and request.familyHouseholdType != ''">
+            AND v.family_household_type = #{request.familyHouseholdType}
+        </if>
+        <if test="request.povertyStatus != null and request.povertyStatus != ''">
+            AND v.poverty_status = #{request.povertyStatus}
+        </if>
+        <if test="request.incomeSource != null and request.incomeSource != ''">
+            AND v.income_source = #{request.incomeSource}
+        </if>
+        <if test="request.minFamilyPopulation != null">
+            AND v.family_population &gt;= #{request.minFamilyPopulation}
+        </if>
+        <if test="request.maxFamilyPopulation != null">
+            AND v.family_population &lt;= #{request.maxFamilyPopulation}
+        </if>
+        <if test="request.minAnnualIncome != null">
+            AND v.annual_income &gt;= #{request.minAnnualIncome}
+        </if>
+        <if test="request.maxAnnualIncome != null">
+            AND v.annual_income &lt;= #{request.maxAnnualIncome}
+        </if>
+        <if test="request.minLandArea != null">
+            AND v.land_total_area &gt;= #{request.minLandArea}
+        </if>
+        <if test="request.maxLandArea != null">
+            AND v.land_total_area &lt;= #{request.maxLandArea}
+        </if>
+        ORDER BY v.created_time DESC
+        <if test="offset != null and limit != null">
+            LIMIT #{offset}, #{limit}
+        </if>
+    </select>
+
+    <!-- 统计查询结果总数 - 使用视图简化SQL -->
+    <select id="countPersonsDynamic" resultType="int">
+        SELECT COUNT(DISTINCT v.id)
+        FROM v_person_search v
+        WHERE 1=1
+        <if test="request.villageId != null">
+            AND v.village_id = #{request.villageId}
+        </if>
+        <!-- 主表筛选条件 -->
+        <if test="request.name != null and request.name != ''">
+            AND v.name LIKE CONCAT('%', #{request.name}, '%')
+        </if>
+        <if test="request.idCard != null and request.idCard != ''">
+            AND v.id_card LIKE CONCAT('%', #{request.idCard}, '%')
+        </if>
+        <if test="request.phone != null and request.phone != ''">
+            AND v.phone LIKE CONCAT('%', #{request.phone}, '%')
+        </if>
+        <if test="request.gender != null and request.gender != ''">
+            AND v.gender = #{request.gender}
+        </if>
+        <if test="request.minAge != null">
+            AND v.age &gt;= #{request.minAge}
+        </if>
+        <if test="request.maxAge != null">
+            AND v.age &lt;= #{request.maxAge}
+        </if>
+        <if test="request.education != null and request.education != ''">
+            AND v.education = #{request.education}
+        </if>
+        <if test="request.maritalStatus != null and request.maritalStatus != ''">
+            AND v.marital_status = #{request.maritalStatus}
+        </if>
+        <if test="request.occupation != null and request.occupation != ''">
+            AND v.occupation LIKE CONCAT('%', #{request.occupation}, '%')
+        </if>
+        <if test="request.politicalStatus != null and request.politicalStatus != ''">
+            AND v.political_status = #{request.politicalStatus}
+        </if>
+        <if test="request.healthStatus != null and request.healthStatus != ''">
+            AND v.health_status = #{request.healthStatus}
+        </if>
+        <if test="request.isResident != null">
+            AND v.is_resident = #{request.isResident}
+        </if>
+        <if test="request.isMigrant != null">
+            AND v.is_migrant = #{request.isMigrant}
+        </if>
+        <if test="request.address != null and request.address != ''">
+            AND (v.address LIKE CONCAT('%', #{request.address}, '%')
+            OR v.household_address LIKE CONCAT('%', #{request.address}, '%'))
+        </if>
+        <if test="request.nationality != null and request.nationality != ''">
+            AND v.nationality = #{request.nationality}
+        </if>
+        <if test="request.householdType != null and request.householdType != ''">
+            AND v.household_type = #{request.householdType}
+        </if>
+        <if test="request.incomeLevel != null and request.incomeLevel != ''">
+            AND v.income_level = #{request.incomeLevel}
+        </if>
+        <!-- 附表筛选条件 -->
+        <if test="request.farmerStatus != null">
+            AND v.farmer_status = #{request.farmerStatus}
+        </if>
+        <if test="request.jobRole != null and request.jobRole != ''">
+            AND v.job_role LIKE CONCAT('%', #{request.jobRole}, '%')
+        </if>
+        <if test="request.professionalTitle != null and request.professionalTitle != ''">
+            AND v.professional_title = #{request.professionalTitle}
+        </if>
+        <if test="request.specialSkill != null and request.specialSkill != ''">
+            AND v.special_skill LIKE CONCAT('%', #{request.specialSkill}, '%')
+        </if>
+        <if test="request.farmerEducation != null and request.farmerEducation != ''">
+            AND v.farmer_education = #{request.farmerEducation}
+        </if>
+        <if test="request.partyBranch != null and request.partyBranch != ''">
+            AND v.party_branch LIKE CONCAT('%', #{request.partyBranch}, '%')
+        </if>
+        <if test="request.partyPosition != null and request.partyPosition != ''">
+            AND v.party_position = #{request.partyPosition}
+        </if>
+        <if test="request.partyStatus != null and request.partyStatus != ''">
+            AND v.party_status = #{request.partyStatus}
+        </if>
+        <if test="request.joinType != null and request.joinType != ''">
+            AND v.join_type = #{request.joinType}
+        </if>
+        <if test="request.minPartyAge != null">
+            AND v.party_age &gt;= #{request.minPartyAge}
+        </if>
+        <if test="request.maxPartyAge != null">
+            AND v.party_age &lt;= #{request.maxPartyAge}
+        </if>
+        <if test="request.workStatus != null and request.workStatus != ''">
+            AND v.work_status = #{request.workStatus}
+        </if>
+        <if test="request.serviceType != null and request.serviceType != ''">
+            AND v.service_type = #{request.serviceType}
+        </if>
+        <if test="request.settlementType != null and request.settlementType != ''">
+            AND v.settlement_type = #{request.settlementType}
+        </if>
+        <if test="request.hasMerit != null">
+            AND v.has_merit = #{request.hasMerit}
+        </if>
+        <if test="request.militaryBranch != null and request.militaryBranch != ''">
+            AND v.military_branch = #{request.militaryBranch}
+        </if>
+        <if test="request.militaryType != null and request.militaryType != ''">
+            AND v.military_type = #{request.militaryType}
+        </if>
+        <if test="request.minServiceYears != null">
+            AND v.service_years &gt;= #{request.minServiceYears}
+        </if>
+        <if test="request.maxServiceYears != null">
+            AND v.service_years &lt;= #{request.maxServiceYears}
+        </if>
+        <if test="request.veteranEmploymentStatus != null and request.veteranEmploymentStatus != ''">
+            AND v.veteran_employment_status = #{request.veteranEmploymentStatus}
+        </if>
+        <if test="request.disabilityType != null and request.disabilityType != ''">
+            AND v.disability_type = #{request.disabilityType}
+        </if>
+        <if test="request.disabilityLevel != null and request.disabilityLevel != ''">
+            AND v.disability_level = #{request.disabilityLevel}
+        </if>
+        <if test="request.attentionLevel != null and request.attentionLevel != ''">
+            AND v.disabled_attention_level = #{request.attentionLevel}
+        </if>
+        <if test="request.selfCare != null and request.selfCare != ''">
+            AND v.disabled_self_care = #{request.selfCare}
+        </if>
+        <if test="request.disabledEmploymentStatus != null and request.disabledEmploymentStatus != ''">
+            AND v.disabled_employment_status = #{request.disabledEmploymentStatus}
+        </if>
+        <if test="request.hasSubsidy != null">
+            AND (v.disabled_subsidy_type IS NOT NULL AND v.disabled_subsidy_type != '') = #{request.hasSubsidy}
+        </if>
+        <if test="request.elderlySelfCare != null and request.elderlySelfCare != ''">
+            AND v.elderly_self_care = #{request.elderlySelfCare}
+        </if>
+        <if test="request.attentionLevelElderly != null and request.attentionLevelElderly != ''">
+            AND v.elderly_attention_level = #{request.attentionLevelElderly}
+        </if>
+        <if test="request.healthStatusElderly != null and request.healthStatusElderly != ''">
+            AND v.elderly_health_status = #{request.healthStatusElderly}
+        </if>
+        <if test="request.medicalInsurance != null and request.medicalInsurance != ''">
+            AND v.medical_insurance = #{request.medicalInsurance}
+        </if>
+        <if test="request.hasChronicDiseases != null">
+            AND (v.chronic_diseases IS NOT NULL AND v.chronic_diseases != '') = #{request.hasChronicDiseases}
+        </if>
+        <if test="request.schoolName != null and request.schoolName != ''">
+            AND v.school_name LIKE CONCAT('%', #{request.schoolName}, '%')
+        </if>
+        <if test="request.grade != null and request.grade != ''">
+            AND v.grade = #{request.grade}
+        </if>
+        <if test="request.attentionLevelChild != null and request.attentionLevelChild != ''">
+            AND v.child_attention_level = #{request.attentionLevelChild}
+        </if>
+        <if test="request.guardianRelation != null and request.guardianRelation != ''">
+            AND v.guardian_relation = #{request.guardianRelation}
+        </if>
+        <if test="request.hasFather != null">
+            AND (v.father_name IS NOT NULL AND v.father_name != '') = #{request.hasFather}
+        </if>
+        <if test="request.hasMother != null">
+            AND (v.mother_name IS NOT NULL AND v.mother_name != '') = #{request.hasMother}
+        </if>
+        <if test="request.familyHouseholdType != null and request.familyHouseholdType != ''">
+            AND v.family_household_type = #{request.familyHouseholdType}
+        </if>
+        <if test="request.povertyStatus != null and request.povertyStatus != ''">
+            AND v.poverty_status = #{request.povertyStatus}
+        </if>
+        <if test="request.incomeSource != null and request.incomeSource != ''">
+            AND v.income_source = #{request.incomeSource}
+        </if>
+        <if test="request.minFamilyPopulation != null">
+            AND v.family_population &gt;= #{request.minFamilyPopulation}
+        </if>
+        <if test="request.maxFamilyPopulation != null">
+            AND v.family_population &lt;= #{request.maxFamilyPopulation}
+        </if>
+        <if test="request.minAnnualIncome != null">
+            AND v.annual_income &gt;= #{request.minAnnualIncome}
+        </if>
+        <if test="request.maxAnnualIncome != null">
+            AND v.annual_income &lt;= #{request.maxAnnualIncome}
+        </if>
+        <if test="request.minLandArea != null">
+            AND v.land_total_area &gt;= #{request.minLandArea}
+        </if>
+        <if test="request.maxLandArea != null">
+            AND v.land_total_area &lt;= #{request.maxLandArea}
+        </if>
+    </select>
+
+</mapper>
+

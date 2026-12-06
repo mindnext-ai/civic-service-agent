@@ -1,0 +1,141 @@
+==================== 智政云枢 数据质量体检报告 ====================
+时间: 2026-11-27 13:23:47   数据库: zzys_db
+
+---- 1) 各表行数 ----
+  disabled_person                  10
+  elderly                          5
+  enterprise                       10
+  family                           3
+  farm                             10
+  farmer                           3
+  field                            3
+  heating_fee_bill                 3
+  house                            0
+  household_registration           8
+  job_application                  7
+  job_post                         14
+  land_contract_fee_bill           3
+  land_irrigation_fee_bill         3
+  left_behind_child                10
+  login_logs                       18
+  medical_fee_bill                 3
+  party_activity                   16
+  party_activity_attendance        0
+  party_dues_payment               10
+  party_member                     8
+  resident_info                    0
+  residents                        0
+  sanitary_fee_bill                3
+  statistics                       0
+  statistics_data                  0
+  sys_carousel                     2
+  sys_departments                  6
+  sys_news                         3
+  sys_notifications                2
+  sys_tasks                        3
+  sys_user_permissions             0
+  sys_users                        2
+  upload_file                      0
+  vehicle                          3
+  veteran                          1
+  village_info                     1
+  water_fee_bill                   3
+  合计: 表 38 张, 行 176, 空表 8 张
+
+---- 2) 外键孤儿检查（应为 0）----
+  job_application.job_post_id  -> job_post         : 0
+  heating_fee_bill.family_id   -> family           : 0
+  land_contract_fee_bill.family_id -> family           : 0
+  land_irrigation_fee_bill.family_id -> family           : 0
+  medical_fee_bill.family_id   -> family           : 0
+  party_activity_attendance.activity_id -> party_activity   : 0
+  party_dues_payment.member_id -> party_member     : 0
+  sanitary_fee_bill.family_id  -> family           : 0
+  water_fee_bill.family_id     -> family           : 0
+  孤儿合计: 0
+
+---- 3) 逻辑删除双轨（is_deleted / deleted）----
+  disabled_person                deleted    已删除行: 0
+  elderly                        deleted    已删除行: 0
+  enterprise                     is_deleted 已删除行: 0
+  family                         is_deleted 已删除行: 0
+  farm                           is_deleted 已删除行: 0
+  farmer                         is_deleted 已删除行: 0
+  field                          is_deleted 已删除行: 0
+  heating_fee_bill               is_deleted 已删除行: 0
+  house                          is_deleted 已删除行: 0
+  household_registration         is_deleted 已删除行: 0
+  job_application                deleted    已删除行: 0
+  job_post                       deleted    已删除行: 0
+  land_contract_fee_bill         is_deleted 已删除行: 0
+  land_irrigation_fee_bill       is_deleted 已删除行: 0
+  left_behind_child              deleted    已删除行: 0
+  login_logs                     is_deleted 已删除行: 0
+  medical_fee_bill               is_deleted 已删除行: 0
+  party_activity                 deleted    已删除行: 0
+  party_activity_attendance      deleted    已删除行: 0
+  party_dues_payment             deleted    已删除行: 0
+  party_member                   deleted    已删除行: 0
+  resident_info                  is_deleted 已删除行: 0
+  residents                      is_deleted 已删除行: 0
+  sanitary_fee_bill              is_deleted 已删除行: 0
+  statistics                     is_deleted 已删除行: 0
+  statistics_data                is_deleted 已删除行: 0
+  sys_carousel                   deleted    已删除行: 0
+  sys_departments                is_deleted 已删除行: 0
+  sys_news                       deleted    已删除行: 0
+  sys_notifications              is_deleted 已删除行: 0
+  sys_tasks                      is_deleted 已删除行: 0
+  sys_user_permissions           is_deleted 已删除行: 0
+  sys_users                      is_deleted 已删除行: 0
+  vehicle                        is_deleted 已删除行: 0
+  veteran                        deleted    已删除行: 0
+  village_info                   is_deleted 已删除行: 0
+  water_fee_bill                 is_deleted 已删除行: 0
+  同时存在两列的“双轨表”数量（应为 0）: 0
+
+---- 4) 序列 vs max(id) 一致性（last_value 应 >= max(id)）----
+  序列落后数量: 0
+
+---- 5) 业务键重复检查（应为 0）----
+  sys_users                      username               重复键组: 0
+  household_registration         id_card                重复键组: 0
+  family                         householder_id_card    重复键组: 0
+  farmer                         id_card                重复键组: 0
+  field                          location_code          重复键组: 0
+  enterprise                     enterprise_code        重复键组: 0
+  party_member                   id_card                重复键组: 0
+  重复键组合计: 0
+
+---- 6) 关键字段空值检查 ----
+  household_registration         name             空值: 0
+  household_registration         id_card          空值: 0
+  family                         family_name      空值: 0
+  family                         householder_id_card 空值: 0
+  farmer                         farmer_name      空值: 0
+  field                          field_name       空值: 0
+  sys_users                      username         空值: 0
+  空值合计: 0
+
+---- 7) 中文乱码残留检查（应全部 0）----
+  disabled_person                name           疑似乱码: 0
+  elderly                        name           疑似乱码: 0
+  household_registration         name           疑似乱码: 0
+  party_member                   name           疑似乱码: 0
+  enterprise                     name           疑似乱码: 0
+  sys_users                      real_name      疑似乱码: 0
+  乱码合计: 0
+
+---- 8) 人员检索视图覆盖 ----
+  v_person_search 总数: 8
+  farmer_name         (农户): 3
+  party_member_name   (党员): 1
+  veteran_name        (退役军人): 1
+  disabled_name       (残疾): 1
+  elderly_name        (老人): 1
+  child_name          (留守): 1
+  family_name         (家庭): 3
+
+==================== 体检完成 ====================
+汇总: 表=38 行=176 空表=8 外键孤儿=0 双轨表=0 序列落后=0 重复键组=0 空值=0 乱码=0
+报告文件: /e/Desktop/huawei-yushu-agent/data-quality-report.txt

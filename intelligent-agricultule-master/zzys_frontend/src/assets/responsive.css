@@ -1,0 +1,34 @@
+/* 全站移动端适配（Element Plus 与通用容器） */
+html, body { max-width: 100%; overflow-x: hidden; }
+
+@media (max-width: 768px) {
+  body { font-size: 13px; -webkit-text-size-adjust: 100%; }
+  img { max-width: 100%; height: auto; }
+
+  /* 弹窗近似全屏 */
+  .el-dialog { width: 94% !important; margin-top: 6vh !important; }
+  .el-message-box { width: 92% !important; }
+
+  /* 表格横向滚动、字号缩小 */
+  .el-table { font-size: 12px; }
+  .el-table__body-wrapper, .el-table__header-wrapper { overflow-x: auto; }
+  .el-table .cell { white-space: normal; word-break: break-all; }
+
+  /* 表单/卡片/容器间距 */
+  .el-card__body { padding: 12px; }
+  .el-form-item { margin-bottom: 12px; }
+  .el-form-item__label { float: none !important; text-align: left !important; padding: 0 0 4px !important; }
+  .el-dialog__body { padding: 12px; }
+  .el-pagination { flex-wrap: wrap; gap: 4px; }
+
+  /* 常用布局容器 */
+  .container, .page-container, .main-content, .content-container { padding: 10px !important; }
+  .el-row { margin-left: -5px !important; margin-right: -5px !important; }
+  .el-col { padding-left: 5px !important; padding-right: 5px !important; }
+
+  /* 按钮更易点 */
+  .el-button { padding: 7px 12px; }
+
+  /* 导航类（若存在横向菜单，允许换行滚动） */
+  .navbar, .navigation-bar, .nav-bar { flex-wrap: wrap !important; height: auto !important; }
+}

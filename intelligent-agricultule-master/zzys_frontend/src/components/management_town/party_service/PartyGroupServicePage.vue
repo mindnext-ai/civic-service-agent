@@ -1,0 +1,225 @@
+<template>
+  <div class="party-service-center">
+    <!-- 页面标题 -->
+    <div class="page-header">
+      <h2>党群服务中心</h2>
+      <p>提供党员教育管理和党群志愿服务</p>
+    </div>
+
+    <!-- 服务导航 -->
+    <div class="service-nav">
+      <div class="nav-grid">
+        <!-- 党员教育管理 -->
+        <div class="nav-card" @click="navigateToService('education')">
+          <div class="card-icon">
+            <GraduationCap />
+          </div>
+          <div class="card-content">
+            <h3>党员教育管理</h3>
+            <p>党员学习和教育管理</p>
+          </div>
+        </div>
+
+        <!-- 党群志愿者 -->
+        <div class="nav-card" @click="navigateToService('volunteer')">
+          <div class="card-icon">
+            <Users />
+          </div>
+          <div class="card-content">
+            <h3>党群志愿者</h3>
+            <p>志愿服务活动管理</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 服务内容区域 -->
+    <div class="service-content" v-if="currentService">
+      <!-- 面包屑导航 -->
+      <div class="breadcrumb">
+        <span @click="clearCurrentService">党群服务中心</span>
+        <ChevronRight class="breadcrumb-icon" />
+        <span>{{ serviceTitles[currentService] }}</span>
+        <template v-if="currentBreadcrumb">
+          <ChevronRight class="breadcrumb-icon" />
+          <span>{{ currentBreadcrumb }}</span>
+        </template>
+      </div>
+
+      <!-- 组件内容 -->
+      <component 
+        :is="currentComponent" 
+        @update-breadcrumb="updateBreadcrumb"
+        v-if="currentComponent"
+      />
+    </div>
+  </div>
+</template>
+
+<script setup>
+import { ref, computed } from 'vue'
+import { useRouter } from 'vue-router'
+import {
+  GraduationCap, Users, ChevronRight
+} from 'lucide-vue-next'
+
+// 导入子组件
+import PartyEducation from './components/PartyEducation.vue'
+import PartyVolunteer from './components/PartyVolunteer.vue'
+
+const router = useRouter()
+const currentService = ref('')
+const currentBreadcrumb = ref('')
+
+// 服务标题映射
+const serviceTitles = {
+  'education': '党员教育管理',
+  'volunteer': '党群志愿者'
+}
+
+// 组件映射
+const serviceComponents = {
+  'education': PartyEducation,
+  'volunteer': PartyVolunteer
+}
+
+// 当前显示的组件
+const currentComponent = computed(() => {
+  return currentService.value ? serviceComponents[currentService.value] : null
+})
+
+// 导航到服务
+const navigateToService = (service) => {
+  currentService.value = service
+  currentBreadcrumb.value = ''
+  router.push({ query: { service } })
+}
+
+// 清除当前服务
+const clearCurrentService = () => {
+  currentService.value = ''
+  currentBreadcrumb.value = ''
+  router.push({ query: {} })
+}
+
+// 更新面包屑
+const updateBreadcrumb = (breadcrumb) => {
+  currentBreadcrumb.value = breadcrumb
+}
+</script>
+
+<style scoped>
+.party-service-center {
+  width: 100%;
+  min-height: 100vh;
+  background-color: #f8f9fa;
+  padding: 20px;
+}
+
+.page-header {
+  margin-bottom: 24px;
+  text-align: center;
+}
+
+.page-header h2 {
+  font-size: 28px;
+  color: #343a40;
+  margin: 0 0 8px 0;
+}
+
+.page-header p {
+  color: #6c757d;
+  margin: 0;
+}
+
+/* 服务导航 */
+.service-nav {
+  margin-bottom: 24px;
+}
+
+.nav-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 20px;
+}
+
+.nav-card {
+  background: white;
+  border-radius: 8px;
+  padding: 20px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  border: 1px solid #e9ecef;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.nav-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  border-color: #0984e3;
+}
+
+.card-icon {
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #e3f2fd;
+  border-radius: 12px;
+  margin-right: 16px;
+  color: #0984e3;
+}
+
+.card-content {
+  flex: 1;
+}
+
+.card-content h3 {
+  font-size: 18px;
+  color: #343a40;
+  margin: 0 0 4px 0;
+}
+
+.card-content p {
+  font-size: 14px;
+  color: #6c757d;
+  margin: 0;
+}
+
+/* 面包屑导航 */
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  padding: 12px 0;
+  margin-bottom: 20px;
+  color: #495057;
+  font-size: 14px;
+}
+
+.breadcrumb span {
+  cursor: pointer;
+}
+
+.breadcrumb span:hover {
+  color: #0984e3;
+}
+
+.breadcrumb-icon {
+  width: 16px;
+  height: 16px;
+  margin: 0 8px;
+  color: #adb5bd;
+}
+
+/* 服务内容区域 */
+.service-content {
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  border: 1px solid #e9ecef;
+  padding: 20px;
+}
+</style> 

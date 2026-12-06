@@ -1,0 +1,111 @@
+# 智政云枢 · openGauss + FastAPI 一键编排
+# 用法：在本目录执行 `docker compose --env-file .env up -d --build`
+# 首次启动后需用 gsql 初始化数据库（db/init.sh 或 db/init.ps1）。
+# 镜像带 1.0.0 版本标签，便于交付/回滚。
+
+services:
+  opengauss:
+    image: enmotech/opengauss:5.0.0
+    container_name: zzys-opengauss
+    privileged: true
+    shm_size: "1gb"
+    environment:
+      GS_PASSWORD: ${GS_PASSWORD:?set GS_PASSWORD in .env}
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./data/opengauss:/var/lib/opengauss
+    healthcheck:
+      test: ["CMD-SHELL", "export GAUSSHOME=/usr/local/opengauss; export LD_LIBRARY_PATH=$$GAUSSHOME/lib; export PATH=$$GAUSSHOME/bin:$$PATH; gsql -d postgres -p 5432 -U gaussdb -W $$GS_PASSWORD -c 'select 1' || exit 1"]
+      interval: 20s
+      timeout: 10s
+      retries: 15
+      start_period: 60s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    restart: unless-stopped
+
+  backend:
+    image: zzys-backend:1.0.0
+    build: ./backend
+    container_name: zzys-backend
+    environment:
+      DATABASE_URL: ${DATABASE_URL:?set DATABASE_URL in .env}
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}
+      JWT_ALGORITHM: ${JWT_ALGORITHM:-HS512}
+      JWT_EXPIRATION: ${JWT_EXPIRATION:-86400}
+      UPLOAD_DIR: /data/uploads
+      MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-10}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost,http://127.0.0.1}
+      AUDIT_LOG: /data/logs/audit.log
+      AGENT_URL: http://agent:8000
+      AGENT_TIMEOUT: ${AGENT_TIMEOUT:-95}
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./data/uploads:/data/uploads
+      - ./data/logs:/data/logs
+    depends_on:
+      opengauss:
+        condition: service_started
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/api/health', timeout=3)\" || exit 1"]
+      interval: 30s
+      timeout: 8s
+      retries: 5
+      start_period: 20s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    restart: unless-stopped
+
+  agent:
+    image: zzys-agent:1.0.0
+    build: ./agent-api
+    container_name: zzys-agent
+    environment:
+      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
+      DEEPSEEK_BASE_URL: ${DEEPSEEK_BASE_URL:-https://api.deepseek.com}
+      DEEPSEEK_MODEL: ${DEEPSEEK_MODEL:-deepseek-chat}
+      DATABASE_DSN: ${DATABASE_DSN:-}
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/', timeout=3)\" || exit 1"]
+      interval: 30s
+      timeout: 8s
+      retries: 5
+      start_period: 15s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    restart: unless-stopped
+
+  frontend:
+    image: zzys-frontend:1.0.0
+    build: ../intelligent-agricultule-master/zzys_frontend
+    container_name: zzys-frontend
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+      - agent
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1/ || exit 1"]
+      interval: 30s
+      timeout: 8s
+      retries: 5
+      start_period: 10s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    restart: unless-stopped

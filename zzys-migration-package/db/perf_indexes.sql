@@ -1,0 +1,27 @@
+-- Performance indexes for high-frequency filters and person-search joins.
+-- Safe to re-run (IF NOT EXISTS). Applied as admin; grants already cover app.
+CREATE INDEX IF NOT EXISTS idx_hr_id_card       ON household_registration (id_card);
+CREATE INDEX IF NOT EXISTS idx_hr_village        ON household_registration (village_id);
+CREATE INDEX IF NOT EXISTS idx_hr_deleted        ON household_registration (is_deleted);
+CREATE INDEX IF NOT EXISTS idx_family_householder ON family (householder_id_card);
+CREATE INDEX IF NOT EXISTS idx_family_village    ON family (village_id);
+CREATE INDEX IF NOT EXISTS idx_farmer_id_card    ON farmer (id_card);
+CREATE INDEX IF NOT EXISTS idx_farmer_village    ON farmer (village_id);
+CREATE INDEX IF NOT EXISTS idx_field_village     ON field (village_id);
+CREATE INDEX IF NOT EXISTS idx_field_farmer      ON field (farmer_id);
+CREATE INDEX IF NOT EXISTS idx_party_id_card     ON party_member (id_card);
+CREATE INDEX IF NOT EXISTS idx_vet_id_card       ON veteran (id_card);
+CREATE INDEX IF NOT EXISTS idx_disabled_idnum    ON disabled_person (id_number);
+CREATE INDEX IF NOT EXISTS idx_elderly_idnum     ON elderly (id_number);
+CREATE INDEX IF NOT EXISTS idx_lbc_idnum         ON left_behind_child (id_number);
+CREATE INDEX IF NOT EXISTS idx_news_category     ON sys_news (category);
+CREATE INDEX IF NOT EXISTS idx_news_deleted      ON sys_news (deleted);
+CREATE INDEX IF NOT EXISTS idx_water_family      ON water_fee_bill (family_id);
+CREATE INDEX IF NOT EXISTS idx_heating_family    ON heating_fee_bill (family_id);
+CREATE INDEX IF NOT EXISTS idx_medical_family    ON medical_fee_bill (family_id);
+CREATE INDEX IF NOT EXISTS idx_sanitary_family   ON sanitary_fee_bill (family_id);
+CREATE INDEX IF NOT EXISTS idx_lc_family         ON land_contract_fee_bill (family_id);
+CREATE INDEX IF NOT EXISTS idx_li_family         ON land_irrigation_fee_bill (family_id);
+CREATE INDEX IF NOT EXISTS idx_dues_member       ON party_dues_payment (member_id);
+CREATE INDEX IF NOT EXISTS idx_jobapp_jobpost    ON job_application (job_post_id);
+CREATE INDEX IF NOT EXISTS idx_enterprise_village ON enterprise (village_id);
