@@ -2,6 +2,10 @@
 
 面向镇/村两级的基层智慧政务平台：档案管理、费用账单、党建就业、通知待办、文件管理、智能检索、AI 政务助手、数据看板/大屏。
 
+## 分支与合并全景
+
+![分支与合并全景](https://graph.mindnext.cn/graph/mindnext-ai/civic-service-agent.svg)
+
 ## 技术栈
 - **前端**：Vue 3 + Element Plus + Pinia + Nginx（`intelligent-agricultule-master/zzys_frontend`）
 - **后端**：Python FastAPI + SQLAlchemy（`zzys-migration-package/backend`）
