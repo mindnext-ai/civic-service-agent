@@ -67,3 +67,7 @@ bash ops/perf_test.sh                # 性能基线
 - 部署运维：[zzys-migration-package/DEPLOY_OPS.md](zzys-migration-package/DEPLOY_OPS.md)
 
 > 原项目采用 MIT 许可证。
+
+---
+
+本仓库仅供学习研究，未经作者许可不得复制、商用或用于参赛。
